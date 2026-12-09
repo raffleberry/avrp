@@ -41,8 +41,8 @@ avrp --dir "/home/user/Videos/"
 # downloads the latest version(commit) of aframe-vr-player
 avrp --update
 
-# downloads https://github.com/mysterion/aframe-vr-player/tree/6757b3a6266be91c57e6236505249508b3e7d9af 
-# https://github.com/mysterion/aframe-vr-player/commits/main/
+# downloads https://github.com/raffleberry/aframe-vr-player/tree/6757b3a6266be91c57e6236505249508b3e7d9af 
+# https://github.com/raffleberry/aframe-vr-player/commits/main/
 avrp --update --sha 6757b3a6266be91c57e6236505249508b3e7d9af
 
 
@@ -51,8 +51,8 @@ avrp --update --sha 6757b3a6266be91c57e6236505249508b3e7d9af
 ## go cli
 ```sh
 # install ffmpeg and add it to path
-go install github.com/mysterion/avrp@latest
+go install github.com/raffleberry/avrp@latest
 ```
 ## standalone binary
-[https://github.com/mysterion/avrp/releases](https://github.com/mysterion/avrp/releases)
+[https://github.com/raffleberry/avrp/releases](https://github.com/raffleberry/avrp/releases)
 

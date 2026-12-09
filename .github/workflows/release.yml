@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]*"
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run tests
+        run: go test ./...
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: windows
+            goarch: amd64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build and package
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: 0
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          NAME="avrp"
+          STAGING="staging-${GOOS}-${GOARCH}"
+          mkdir -p "${STAGING}" dist
+          LDFLAGS="-s -w -X 'main.Version=${TAG}'"
+
+          if [ "${GOOS}" = "windows" ]; then
+            BIN="${NAME}.exe"
+            go build -trimpath -ldflags="${LDFLAGS}" -o "${STAGING}/${BIN}" .
+            (cd "${STAGING}" && zip "../dist/${NAME}-${GOOS}-${GOARCH}-${TAG}.zip" "${BIN}")
+          else
+            BIN="${NAME}"
+            go build -trimpath -ldflags="${LDFLAGS}" -o "${STAGING}/${BIN}" .
+            chmod +x "${STAGING}/${BIN}"
+            tar -czf "dist/${NAME}-${GOOS}-${GOARCH}-${TAG}.tar.gz" -C "${STAGING}" "${BIN}"
+          fi
+          ls -la dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avrp-${{ matrix.goos }}-${{ matrix.goarch }}-${{ github.ref_name }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List artifacts
+        run: ls -la dist/
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

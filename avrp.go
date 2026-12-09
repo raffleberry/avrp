@@ -15,6 +15,9 @@ import (
 	"github.com/mysterion/avrp/internal/utils"
 )
 
+// -ldflags "-X main.Version=...".
+var Version = "dev"
+
 func isPathValid(path string) bool {
 	_, err := os.Stat(path)
 	return !errors.Is(err, fs.ErrNotExist)
@@ -49,7 +52,9 @@ func main() {
 	var getFfmpeg bool
 	var noThumb bool
 	var toggleThumb bool
+	var showVersion bool
 
+	flag.BoolVar(&showVersion, "version", false, "prints the version and exits")
 	flag.BoolVar(&utils.DEV, "dev", false, "starts in dev mode, serves 'index.html' from current directory")
 	flag.BoolVar(&update, "update", false, "checks & downloads the latest version(commit) of 'aframe-vr-player'")
 	flag.StringVar(&sha, "sha", "latest", "Optional - download a specific commit of aframe-vr-player")
@@ -61,6 +66,11 @@ func main() {
 	flag.BoolVar(&toggleThumb, "toggle-thumb", false, "toggles disable/enable thumbnail generation")
 
 	flag.Parse()
+
+	if showVersion {
+		fmt.Println(Version)
+		return
+	}
 
 	utils.Init()
 

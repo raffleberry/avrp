@@ -11,10 +11,10 @@ import (
 	"time"
 )
 
-const RepoOwner = "mysterion"
+const RepoOwner = "raffleberry"
 const RepoName = "aframe-vr-player"
 
-// curl https://api.github.com/repos/mysterion/aframe-vr-player/commits?per_page=1
+// curl https://api.github.com/repos/raffleberry/aframe-vr-player/commits?per_page=1
 type Commit struct {
 	Sha     string        `json:"sha"`
 	Details CommitDetails `json:"commit"`
